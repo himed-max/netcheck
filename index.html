@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1b2a4a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="اینترنت‌سنج">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>اینترنت‌سنج</title>
+<style>
+:root{--bg:#f3f5f9;--card:#fff;--ink:#141c2b;--muted:#5f6b7a;--line:#dde3ec;--accent:#2563eb;--accent2:#e8efff;
+  --ok:#15803d;--okbg:#e5f6eb;--bad:#b42318;--badbg:#fdecea;--warn:#a15c00;--warnbg:#fff3dc;--chip:#eef1f6}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1118;--card:#151c26;--ink:#e6ecf3;--muted:#95a2b2;--line:#263140;--accent:#6aa2ff;--accent2:#172440;
+  --ok:#5fd08a;--okbg:#12301f;--bad:#ff8a80;--badbg:#3a1714;--warn:#f0bf5a;--warnbg:#3a2a0e;--chip:#1d2633}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"SF Arabic","Vazirmatn",Tahoma,sans-serif;line-height:1.55;-webkit-text-size-adjust:100%}
+.wrap{max-width:760px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 40px)}
+h1{font-size:22px;margin:4px 2px 0}
+.sub{font-size:12.5px;color:var(--muted);margin:0 2px 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-top:12px}
+.card h2{font-size:17px;margin:0 0 8px}
+input[type=text]{width:100%;font:inherit;font-size:16px;padding:11px 13px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.btns{display:grid;gap:8px;margin-top:10px}
+.btn{border:0;border-radius:14px;padding:13px 12px;font:inherit;font-size:16px;font-weight:700;cursor:pointer;background:var(--accent);color:#fff;text-align:center}
+.btn small{display:block;font-weight:400;font-size:12px;opacity:.9}
+.btn.alt{background:var(--accent2);color:var(--accent)}
+.btn.ghost{background:var(--chip);color:var(--ink);font-weight:600}
+.btn:disabled{opacity:.5}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.prog{display:grid;gap:4px;font-size:14px}
+.prog div{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line)}
+.prog div:last-child{border:0}
+.st{font-weight:700}
+.st.ok{color:var(--ok)}.st.bad{color:var(--bad)}.st.run{color:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border-radius:999px;padding:6px 11px;font-size:13.5px;background:var(--chip)}
+.chip.ok{background:var(--okbg);color:var(--ok)}.chip.bad{background:var(--badbg);color:var(--bad)}.chip.warn{background:var(--warnbg);color:var(--warn)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14.5px}
+.kv .k{color:var(--muted)}
+.kv .v{font-weight:600;overflow-wrap:anywhere}
+.kv .v.dv{color:var(--warn);background:var(--warnbg);border-radius:6px;padding:0 4px}
+.big{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.big div{background:var(--accent2);border-radius:14px;padding:10px}
+.big b{display:block;font-size:24px}
+.big span{font-size:12.5px;color:var(--muted)}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:start;white-space:nowrap}
+th{color:var(--muted);font-weight:600;background:var(--chip)}
+td.diff{background:var(--warnbg);color:var(--warn);font-weight:700}
+.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+.note{font-size:12.5px;color:var(--muted);margin-top:6px}
+.links{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.links a{display:block;text-decoration:none;color:var(--ink);background:var(--chip);border-radius:12px;padding:10px;font-size:14px}
+.links a small{display:block;color:var(--muted);font-size:11.5px}
+.hist{display:grid;gap:6px}
+.hi{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--chip);border-radius:12px;padding:9px 10px;font-size:13.5px}
+.hi .t{flex:1;cursor:pointer}
+.hi button{border:0;background:none;color:var(--bad);font-size:18px;cursor:pointer}
+.warnbar{background:var(--warnbg);color:var(--warn);border-radius:12px;padding:8px 12px;font-size:13px;margin-top:8px;display:none}
+.toast{position:fixed;inset-inline:12px;bottom:calc(env(safe-area-inset-bottom) + 14px);background:#12203a;color:#fff;padding:12px 14px;border-radius:14px;font-size:14px;z-index:50;display:none}
+#imgOut img{width:100%;border-radius:12px;border:1px solid var(--line);margin-top:8px}
+details summary{cursor:pointer;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>اینترنت‌سنج</h1>
+  <div class="sub">آی‌پی، مکان، کلودفلر، سرعت و نشت اطلاعات؛ همه با یک لمس</div>
+
+  <div class="card">
+    <input type="text" id="label" placeholder="اسم کانفیگ یا شبکه (اختیاری)؛ مثلاً SHAHDAD">
+    <div class="btns">
+      <button class="btn" id="runLight">بررسی کامل + سرعت سبک<small>حدود ۲۰ مگابایت اینترنت مصرف می‌کند</small></button>
+      <button class="btn alt" id="runFull">بررسی کامل + سرعت کامل<small>حدود ۱۰۰ مگابایت؛ دقیق‌تر برای اینترنت پرسرعت</small></button>
+      <button class="btn ghost" id="runNoSpeed">فقط آی‌پی و نشت‌ها (بدون تست سرعت)</button>
+    </div>
+    <div class="warnbar" id="saveWarn">ذخیره در این مرورگر کار نمی‌کند (مثلاً در حالت خصوصی سافاری). تست‌ها انجام می‌شوند ولی در تاریخچه نمی‌مانند.</div>
+  </div>
+
+  <div class="card" id="progCard" hidden><h2>در حال بررسی…</h2><div class="prog" id="prog"></div></div>
+
+  <div id="out"></div>
+
+  <div class="card" id="exportCard" hidden>
+    <h2>خروجی</h2>
+    <div class="row2">
+      <button class="btn ghost" id="copyTxt">کپی متن</button>
+      <button class="btn ghost" id="shareTxt">اشتراک متن</button>
+      <button class="btn ghost" id="shareImg">تصویر (اشتراک یا ذخیره)</button>
+      <button class="btn ghost" id="dlJson">فایل JSON</button>
+    </div>
+    <div id="imgOut"></div>
+  </div>
+
+  <div class="card">
+    <h2>بررسی دستی در سایت‌ها</h2>
+    <div class="links">
+      <a href="https://ipleak.net/" target="_blank" rel="noopener">IP Leak<small>ipleak.net · آی‌پی، DNS، WebRTC</small></a>
+      <a href="https://whoer.net/" target="_blank" rel="noopener">Whoer<small>whoer.net · امتیاز ناشناس بودن</small></a>
+      <a href="https://speed.cloudflare.com/" target="_blank" rel="noopener">Cloudflare Speed<small>speed.cloudflare.com</small></a>
+      <a href="https://www.dnsleaktest.com/" target="_blank" rel="noopener">DNS Leak Test<small>dnsleaktest.com</small></a>
+      <a href="https://browserleaks.com/webrtc" target="_blank" rel="noopener">BrowserLeaks<small>browserleaks.com · WebRTC</small></a>
+      <a href="https://fast.com/" target="_blank" rel="noopener">Fast<small>fast.com · سرعت نتفلیکس</small></a>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>تاریخچه و مقایسه</h2>
+    <div class="hist" id="hist"></div>
+    <div id="cmp"></div>
+    <div class="row2" style="margin-top:8px">
+      <button class="btn ghost" id="bkSave">ذخیرهٔ پشتیبان</button>
+      <button class="btn ghost" id="bkLoad">بازیابی از فایل</button>
+    </div>
+    <input type="file" id="bkFile" accept=".json,application/json" hidden>
+    <div class="note" id="bkNote"></div>
+  </div>
+
+  <details class="card">
+    <summary>این بررسی‌ها یعنی چه؟</summary>
+    <p class="note"><b>آی‌پی (IP):</b> نشانی‌ای که سایت‌ها تو را با آن می‌بینند. با وی‌پی‌ان، نشانی سرور وی‌پی‌ان دیده می‌شود.</p>
+    <p class="note"><b>شبکه (ASN) و شرکت (ISP):</b> صاحب آن نشانی. شبکهٔ AS14593 مال SpaceX Starlink است. اگر خروجی وی‌پی‌ان در دیتاسنتر باشد، این‌جا دیتاسنتر دیده می‌شود، حتی اگر مسیر واقعی از استارلینک رد شده باشد؛ این ابزار مسیر قبل از خروجی را نمی‌بیند.</p>
+    <p class="note"><b>مرکز دادهٔ کلودفلر (colo):</b> نزدیک‌ترین سرور کلودفلر به خروجی اینترنت تو؛ نشان می‌دهد ترافیک واقعاً از کدام شهر بیرون می‌رود.</p>
+    <p class="note"><b>نشت WebRTC:</b> مرورگر ممکن است با یک روش جانبی، آی‌پی واقعی را حتی با وی‌پی‌ان لو بدهد. اگر آی‌پی WebRTC با آی‌پی اصلی فرق کند، یعنی نشت.</p>
+    <p class="note"><b>نشت DNS:</b> اگر سرورهای DNS در کشور یا شرکتی جدا از خروجی وی‌پی‌ان باشند، ممکن است اپراتور بفهمد چه سایت‌هایی باز می‌کنی.</p>
+    <p class="note"><b>سرعت:</b> با سرورهای همان speed.cloudflare.com اندازه گرفته می‌شود. عدد نهایی، صدک ۹۰ اندازه‌گیری‌ها است (روش خود کلودفلر).</p>
+  </details>
+  <div class="note" style="text-align:center;margin-top:14px">اطلاعات فقط روی همین گوشی ذخیره می‌شود و به هیچ سروری جز سرویس‌های بالا فرستاده نمی‌شود.</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const fa = (n,d=0) => n==null||isNaN(n) ? '—' : Number(n).toLocaleString('fa-IR',{maximumFractionDigits:d,minimumFractionDigits:d});
+const esc = s => String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ltr = s => `<span class="ltr">${esc(s)}</span>`;
+let regionName = c => c; try{ const dn=new Intl.DisplayNames(['fa'],{type:'region'}); regionName = c => { try{ return c? dn.of(String(c).toUpperCase()) : ''; }catch(e){ return c; } }; }catch(e){}
+function toast(t){ const el=$('toast'); el.textContent=t; el.style.display='block'; clearTimeout(toast.t); toast.t=setTimeout(()=>el.style.display='none',3500); }
+
+// ---------- storage ----------
+const KEY='nc_history';
+let canSave=true;
+function loadHist(){ try{ return JSON.parse(localStorage.getItem(KEY)||'[]'); }catch(e){ canSave=false; return []; } }
+function saveHist(h){ try{ localStorage.setItem(KEY, JSON.stringify(h)); if(localStorage.getItem(KEY)===null) throw 0; }catch(e){ canSave=false; $('saveWarn').style.display='block'; } }
+
+// ---------- network helpers ----------
+function withTimeout(ms){ const c=new AbortController(); const t=setTimeout(()=>c.abort(),ms); return {signal:c.signal, done:()=>clearTimeout(t)}; }
+async function getJSON(url, ms=8000){ const t=withTimeout(ms); try{ const r=await fetch(url,{cache:'no-store',signal:t.signal}); if(!r.ok) throw new Error('HTTP '+r.status); return await r.json(); } finally{ t.done(); } }
+async function getText(url, ms=8000){ const t=withTimeout(ms); try{ const r=await fetch(url,{cache:'no-store',signal:t.signal}); if(!r.ok) throw new Error('HTTP '+r.status); return await r.text(); } finally{ t.done(); } }
+
+// ---------- sources ----------
+const asnNum = v => { const m=String(v??'').match(/(\d{2,7})/); return m? +m[1] : null; };
+const SRC = {
+  ipinfo: async()=>{ const j=await getJSON('https://ipinfo.io/json'); const m=String(j.org||'').match(/^AS(\d+)\s+(.*)$/);
+    return {ip:j.ip, cc:j.country, city:j.city, region:j.region, org:m?m[2]:j.org, asn:m?+m[1]:null, tz:j.timezone}; },
+  ipwho: async()=>{ const j=await getJSON('https://ipwho.is/'); if(j.success===false) throw new Error(j.message||'fail');
+    return {ip:j.ip, cc:j.country_code, city:j.city, region:j.region, org:(j.connection&&(j.connection.isp||j.connection.org))||'', asn:j.connection?asnNum(j.connection.asn):null, tz:j.timezone&&j.timezone.id}; },
+  ipapi: async()=>{ const j=await getJSON('https://ipapi.co/json/'); if(j.error) throw new Error(j.reason||'fail');
+    return {ip:j.ip, cc:j.country_code, city:j.city, region:j.region, org:j.org, asn:asnNum(j.asn), tz:j.timezone}; },
+  ipleak: async()=>{ const j=await getJSON('https://ipleak.net/json/');
+    return {ip:j.ip, cc:j.country_code, city:j.city_name, region:j.region_name, org:j.isp_name, asn:asnNum(j.as_number), tz:j.time_zone}; },
+};
+const SRC_NAME = {ipinfo:'ipinfo.io', ipwho:'ipwho.is', ipapi:'ipapi.co', ipleak:'ipleak.net'};
+
+async function cfTrace(){
+  for(const u of ['https://speed.cloudflare.com/cdn-cgi/trace','https://one.one.one.one/cdn-cgi/trace','https://1.1.1.1/cdn-cgi/trace','https://www.cloudflare.com/cdn-cgi/trace']){
+    try{ const t=await getText(u,6000); const o={}; t.trim().split('\n').forEach(l=>{ const i=l.indexOf('='); if(i>0) o[l.slice(0,i)]=l.slice(i+1); }); if(o.ip){ o._src=u; return o; } }catch(e){}
+  }
+  throw new Error('no trace');
+}
+async function cfMeta(){
+  const t=withTimeout(8000);
+  try{
+    const r=await fetch('https://speed.cloudflare.com/__down?bytes=0',{cache:'no-store',signal:t.signal});
+    const h=k=>r.headers.get(k);
+    const o={colo:h('cf-meta-colo'), ip:h('cf-meta-ip'), asn:asnNum(h('cf-meta-asn')), city:h('cf-meta-city'), cc:h('cf-meta-country'), region:h('cf-meta-region'), tz:h('cf-meta-timezone')};
+    if(!o.colo && !o.ip) throw new Error('headers hidden');
+    return o;
+  } finally{ t.done(); }
+}
+async function ipv(v){ const u = v===6 ? 'https://api6.ipify.org?format=json' : 'https://api.ipify.org?format=json'; const j=await getJSON(u,6000); return j.ip; }
+
+function webrtcIPs(){
+  return new Promise(resolve=>{
+    const ips=new Set(); let pc;
+    try{ pc=new RTCPeerConnection({iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}]}); }catch(e){ resolve({supported:false, ips:[]}); return; }
+    const finish=()=>{ try{pc.close();}catch(e){} resolve({supported:true, ips:[...ips]}); };
+    pc.createDataChannel('x');
+    pc.onicecandidate=e=>{ if(!e.candidate){ finish(); return; } const c=e.candidate.candidate||''; const m=c.match(/(\d{1,3}(?:\.\d{1,3}){3}|[0-9a-f]{1,4}(?::[0-9a-f]{0,4}){2,7})/i); if(m && !/\.local/.test(c)) ips.add(m[1]); };
+    pc.createOffer().then(o=>pc.setLocalDescription(o)).catch(finish);
+    setTimeout(finish,5000);
+  });
+}
+async function dnsLeak(){
+  const rnd=[...crypto.getRandomValues(new Uint8Array(20))].map(b=>b.toString(16).padStart(2,'0')).join('');
+  const t=await getText(`https://${rnd}.ipleak.net/dnsdetection/`,9000);
+  const ips=[...new Set((t.match(/\b\d{1,3}(?:\.\d{1,3}){3}\b|[0-9a-f]{1,4}(?::[0-9a-f]{0,4}){3,7}/gi)||[]))].slice(0,6);
+  if(!ips.length) throw new Error('none');
+  const out=[];
+  for(const ip of ips.slice(0,4)){ try{ const j=await getJSON('https://ipwho.is/'+ip,6000); out.push({ip, cc:j.country_code, org:j.connection&&(j.connection.isp||j.connection.org), asn:j.connection?asnNum(j.connection.asn):null}); }catch(e){ out.push({ip}); } }
+  return out;
+}
+
+// ---------- speed (Cloudflare endpoints) ----------
+const SPEED = {
+  light:{ping:10, down:[[100e3,4],[1e6,5],[5e6,2]], up:[[100e3,4],[1e6,3]]},
+  full: {ping:20, down:[[100e3,4],[1e6,4],[10e6,3],[25e6,2]], up:[[1e6,4],[5e6,3]]},
+};
+const pct = (arr,p)=>{ if(!arr.length) return null; const a=[...arr].sort((x,y)=>x-y); const i=(a.length-1)*p; const lo=Math.floor(i), hi=Math.ceil(i); return a[lo]+(a[hi]-a[lo])*(i-lo); };
+async function measurePing(n, step){
+  const t=[];
+  for(let i=0;i<n+1;i++){ const s=performance.now(); await fetch('https://speed.cloudflare.com/__down?bytes=0&r='+Math.random(),{cache:'no-store'}); const d=performance.now()-s; if(i>0) t.push(d); step&&step(i,n); }
+  const med=pct(t,.5); let j=0; for(let i=1;i<t.length;i++) j+=Math.abs(t[i]-t[i-1]); j=t.length>1?j/(t.length-1):0;
+  return {ping:med, jitter:j, min:Math.min(...t)};
+}
+async function measureDown(plan, lat, step){
+  const res=[]; let bytes=0;
+  for(const [size,count] of plan){ for(let i=0;i<count;i++){
+    const s=performance.now(); const r=await fetch(`https://speed.cloudflare.com/__down?bytes=${size}&r=${Math.random()}`,{cache:'no-store'}); const b=await r.arrayBuffer(); const d=(performance.now()-s-lat)/1000;
+    bytes+=b.byteLength; if(size>=1e6||plan.every(p=>p[0]<1e6)) res.push(b.byteLength*8/Math.max(d,0.001)/1e6); step&&step(bytes);
+  }}
+  return {mbps:pct(res,.9), bytes};
+}
+async function measureUp(plan, lat, step){
+  const res=[]; let bytes=0;
+  for(const [size,count] of plan){ const body=new Uint8Array(size); for(let k=0;k<size;k+=4096) body[k]=(Math.random()*256)|0;
+    for(let i=0;i<count;i++){ const s=performance.now(); await fetch('https://speed.cloudflare.com/__up?r='+Math.random(),{method:'POST',body,cache:'no-store'}); const d=(performance.now()-s-lat)/1000;
+      bytes+=size; if(size>=1e6||plan.every(p=>p[0]<1e6)) res.push(size*8/Math.max(d,0.001)/1e6); step&&step(bytes); } }
+  return {mbps:pct(res,.9), bytes};
+}
+
+// ---------- knowledge ----------
+const COLO = {FRA:'فرانکفورت',AMS:'آمستردام',LHR:'لندن',CDG:'پاریس',MRS:'مارسی',MUC:'مونیخ',DUS:'دوسلدورف',HAM:'هامبورگ',TXL:'برلین',BER:'برلین',VIE:'وین',ZRH:'زوریخ',MXP:'میلان',FCO:'رم',MAD:'مادرید',BCN:'بارسلونا',ARN:'استکهلم',HEL:'هلسینکی',OSL:'اسلو',CPH:'کپنهاگ',WAW:'ورشو',PRG:'پراگ',BUD:'بوداپست',OTP:'بخارست',SOF:'صوفیه',IST:'استانبول',ESB:'آنکارا',DXB:'دبی',FJR:'فجیره',AUH:'ابوظبی',DOH:'دوحه',BAH:'بحرین',KWI:'کویت',MCT:'مسقط',RUH:'ریاض',JED:'جده',EVN:'ایروان',TBS:'تفلیس',GYD:'باکو',ALA:'آلماتی',TAS:'تاشکند',KHI:'کراچی',BOM:'بمبئی',DEL:'دهلی',SIN:'سنگاپور',HKG:'هنگ‌کنگ',NRT:'توکیو',ICN:'سئول',SYD:'سیدنی',IAD:'واشینگتن (اشبرن)',EWR:'نیوآرک',JFK:'نیویورک',BOS:'بوستون',ATL:'آتلانتا',MIA:'میامی',ORD:'شیکاگو',DFW:'دالاس',IAH:'هیوستون',DEN:'دنور',PHX:'فینیکس',LAX:'لس‌آنجلس',SJC:'سن‌خوزه',SFO:'سان‌فرانسیسکو',SEA:'سیاتل',YYZ:'تورنتو',YVR:'ونکوور',MSP:'مینیاپولیس',SLC:'سالت‌لیک‌سیتی',CLT:'شارلوت',MCI:'کانزاس‌سیتی',BNA:'نشویل',DTW:'دیترویت',PDX:'پورتلند',LAS:'لاس‌وگاس',SAN:'سن‌دیگو',TPA:'تامپا',MCO:'اورلاندو',IND:'ایندیاناپولیس',CMH:'کلمبوس',PHL:'فیلادلفیا',PIT:'پیتسبرگ',RIC:'ریچموند',SMF:'ساکرامنتو',AUS:'آستین',SAT:'سن‌آنتونیو',KIV:'کیشینائو',KBP:'کی‌یف',RIX:'ریگا',VNO:'ویلنیوس',TLL:'تالین',ATH:'آتن',LIS:'لیسبون',DUB:'دوبلین',MAN:'منچستر',EDI:'ادینبرو',BRU:'بروکسل',LUX:'لوکزامبورگ'};
+const DC_RE = /(hetzner|ovh|digitalocean|amazon|aws|google cloud|google llc|microsoft|azure|oracle|linode|akamai|vultr|choopa|contabo|leaseweb|m247|datacamp|cdn77|g-core|gcore|hostinger|ionos|scaleway|online s\.a\.s|netcup|aeza|stark industries|psychz|quadranet|colocrossing|hostwinds|cloudflare|zenlayer|frantech|buyvm|servers\.com|tencent|alibaba|hosting|datacenter|data center|server|vps|cloud)/i;
+const isStarlink = (asn,org) => asn===14593 || /spacex|starlink/i.test(org||'');
+
+// ---------- run ----------
+let LAST=null, running=false;
+const P=[];
+function prog(key,label,state,detail){ let p=P.find(x=>x.key===key); if(!p){ p={key,label}; P.push(p); } p.state=state; p.detail=detail||'';
+  $('prog').innerHTML=P.map(x=>`<div><span>${x.label}${x.detail?` <span class="note">${x.detail}</span>`:''}</span><span class="st ${x.state}">${x.state==='ok'?'✓':x.state==='bad'?'✗':'…'}</span></div>`).join(''); }
+
+async function run(mode){
+  if(running) return; running=true; P.length=0;
+  document.querySelectorAll('.btns .btn').forEach(b=>b.disabled=true);
+  $('progCard').hidden=false; $('out').innerHTML=''; $('exportCard').hidden=true; $('imgOut').innerHTML='';
+  const R={v:1, time:new Date().toISOString(), label:$('label').value.trim(), mode, src:{}, err:{}};
+  R.device={tz:Intl.DateTimeFormat().resolvedOptions().timeZone, lang:navigator.language, langs:(navigator.languages||[]).join(', '), ua:navigator.userAgent, screen:`${screen.width}×${screen.height}@${devicePixelRatio}x`};
+  const jobs=[];
+  for(const k of Object.keys(SRC)){ prog(k,SRC_NAME[k],'run'); jobs.push(SRC[k]().then(v=>{R.src[k]=v; prog(k,SRC_NAME[k],'ok');}).catch(e=>{R.err[k]=String(e.message||e); prog(k,SRC_NAME[k],'bad');})); }
+  prog('v4','آی‌پی نسخهٔ ۴ (ipify)','run'); jobs.push(ipv(4).then(v=>{R.ipv4=v; prog('v4','آی‌پی نسخهٔ ۴ (ipify)','ok');}).catch(()=>prog('v4','آی‌پی نسخهٔ ۴ (ipify)','bad')));
+  prog('v6','آی‌پی نسخهٔ ۶ (ipify)','run'); jobs.push(ipv(6).then(v=>{R.ipv6=v; prog('v6','آی‌پی نسخهٔ ۶ (ipify)','ok');}).catch(()=>{R.ipv6=null; prog('v6','آی‌پی نسخهٔ ۶ (ipify)','bad','ندارد یا جواب نداد');}));
+  prog('trace','کلودفلر trace','run'); jobs.push(cfTrace().then(v=>{R.trace=v; prog('trace','کلودفلر trace','ok');}).catch(e=>{R.err.trace=String(e.message); prog('trace','کلودفلر trace','bad');}));
+  prog('meta','کلودفلر speed meta','run'); jobs.push(cfMeta().then(v=>{R.meta=v; prog('meta','کلودفلر speed meta','ok');}).catch(e=>{R.err.meta=String(e.message); prog('meta','کلودفلر speed meta','bad');}));
+  prog('rtc','نشت WebRTC','run'); jobs.push(webrtcIPs().then(v=>{R.webrtc=v; prog('rtc','نشت WebRTC','ok');}));
+  prog('dns','نشت DNS (ipleak)','run'); jobs.push(dnsLeak().then(v=>{R.dns=v; prog('dns','نشت DNS (ipleak)','ok');}).catch(e=>{R.err.dns=String(e.message); prog('dns','نشت DNS (ipleak)','bad');}));
+  await Promise.all(jobs);
+  if(mode!=='none'){
+    const plan=SPEED[mode];
+    try{
+      prog('ping','پینگ و نوسان','run');
+      R.ping=await measurePing(plan.ping,(i,n)=>prog('ping','پینگ و نوسان','run',fa(i)+'/'+fa(n)));
+      prog('ping','پینگ و نوسان','ok');
+      prog('down','سرعت دانلود','run');
+      R.down=await measureDown(plan.down,R.ping.min,b=>prog('down','سرعت دانلود','run',fa(b/1e6,1)+' مگ'));
+      prog('down','سرعت دانلود','ok');
+      prog('up','سرعت آپلود','run');
+      R.up=await measureUp(plan.up,R.ping.min,b=>prog('up','سرعت آپلود','run',fa(b/1e6,1)+' مگ'));
+      prog('up','سرعت آپلود','ok');
+    }catch(e){ R.err.speed=String(e.message||e); ['ping','down','up'].forEach(k=>{ const p=P.find(x=>x.key===k); if(p&&p.state==='run') prog(k,p.label,'bad'); }); }
+  }
+  analyze(R);
+  LAST=R;
+  const h=loadHist(); h.unshift(R); saveHist(h.slice(0,100));
+  render(R); renderHist();
+  $('progCard').hidden=true; $('exportCard').hidden=false;
+  document.querySelectorAll('.btns .btn').forEach(b=>b.disabled=false);
+  running=false;
+  $('out').scrollIntoView({behavior:'smooth'});
+}
+
+function analyze(R){
+  const srcs=Object.values(R.src);
+  const first=k=>{ for(const s of srcs) if(s[k]) return s[k]; return R.meta&&R.meta[k] || null; };
+  const mainIP = R.ipv4 || first('ip') || (R.trace&&R.trace.ip);
+  const asn = first('asn') || (R.meta&&R.meta.asn);
+  const org = first('org') || '';
+  const cc = first('cc') || (R.trace&&R.trace.loc);
+  const tzIP = first('tz') || (R.meta&&R.meta.tz);
+  const a={ip:mainIP, asn, org, cc, city:first('city'), tzIP};
+  a.starlink = srcs.some(s=>isStarlink(s.asn,s.org)) || isStarlink(R.meta&&R.meta.asn,'');
+  a.dc = !a.starlink && DC_RE.test(org);
+  a.colo = (R.trace&&R.trace.colo) || (R.meta&&R.meta.colo) || null;
+  a.warp = R.trace ? R.trace.warp : null;
+  // agreement
+  const ips=new Set(srcs.map(s=>s.ip).filter(Boolean)); a.ipAgree = ips.size<=1;
+  const ccs=new Set(srcs.map(s=>s.cc).filter(Boolean)); a.ccAgree = ccs.size<=1;
+  // tz check (compare current offsets)
+  const off=tz=>{ try{ const d=new Date(); const p=new Intl.DateTimeFormat('en-US',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).formatToParts(d); const g=t=>+p.find(x=>x.type===t).value; return Math.round((Date.UTC(g('year'),g('month')-1,g('day'),g('hour')%24,g('minute'))-Math.floor(d.getTime()/60000)*60000)/60000); }catch(e){ return null; } };
+  a.tzMatch = tzIP ? off(tzIP)===off(R.device.tz) : null;
+  // webrtc leak
+  if(R.webrtc && R.webrtc.supported){ const pub=R.webrtc.ips.filter(ip=>!/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|169\.254\.|fe80|fd|fc)/i.test(ip));
+    const known=new Set([R.ipv4,R.ipv6,...ips].filter(Boolean)); a.rtcPublic=pub; a.rtcLeak = pub.some(ip=>!known.has(ip)); }
+  // dns
+  if(R.dns){ a.dnsCC=[...new Set(R.dns.map(d=>d.cc).filter(Boolean))]; a.dnsLeak = cc ? a.dnsCC.some(x=>x!==cc) : null; }
+  R.a=a;
+}
+
+// ---------- render ----------
+function chip(cls,t){ return `<span class="chip ${cls}">${t}</span>`; }
+function render(R){
+  const a=R.a, el=$('out');
+  const when=new Date(R.time).toLocaleString('fa-IR',{dateStyle:'medium',timeStyle:'short'});
+  const chips=[
+    a.cc?chip('', 'کشور آی‌پی: '+esc(regionName(a.cc))):'',
+    a.starlink?chip('ok','خروجی استارلینک (AS14593)'):chip('','خروجی استارلینک نیست'),
+    a.dc?chip('warn','نشانهٔ دیتاسنتر یا وی‌پی‌ان'):'',
+    a.rtcLeak===true?chip('bad','نشت WebRTC'):a.rtcLeak===false?chip('ok','بدون نشت WebRTC'):'',
+    a.dnsLeak===true?chip('bad','نشت DNS'):a.dnsLeak===false?chip('ok','بدون نشت DNS'):'',
+    a.tzMatch===false?chip('warn','ساعت گوشی با آی‌پی جور نیست'):a.tzMatch===true?chip('ok','ساعت گوشی با آی‌پی جور است'):'',
+    a.warp==='on'||a.warp==='plus'?chip('ok','WARP روشن'):'',
+    !a.ipAgree?chip('warn','منبع‌ها آی‌پی متفاوت دیدند'):'',
+  ].join('');
+  let speed='';
+  if(R.ping||R.down||R.up){
+    speed=`<div class="card"><h2>سرعت (${R.mode==='full'?'کامل':'سبک'})</h2><div class="big">
+      <div><b>${fa(R.down&&R.down.mbps,1)}</b><span>دانلود · مگابیت بر ثانیه</span></div>
+      <div><b>${fa(R.up&&R.up.mbps,1)}</b><span>آپلود · مگابیت بر ثانیه</span></div>
+      <div><b>${fa(R.ping&&R.ping.ping)}</b><span>پینگ · میلی‌ثانیه</span></div>
+      <div><b>${fa(R.ping&&R.ping.jitter)}</b><span>نوسان پینگ · میلی‌ثانیه</span></div></div>
+      <div class="note">مصرف این تست: ${fa(((R.down?R.down.bytes:0)+(R.up?R.up.bytes:0))/1e6,1)} مگابایت · سرور: کلودفلر ${a.colo?ltr(a.colo):''}</div>
+      ${R.err.speed?`<div class="note">بخشی از تست سرعت انجام نشد: ${esc(R.err.speed)}</div>`:''}</div>`;
+  }
+  const keys=Object.keys(SRC);
+  const fields=[['ip','آی‌پی'],['cc','کشور'],['city','شهر'],['org','شرکت (ISP)'],['asn','شبکه (ASN)'],['tz','منطقهٔ زمانی']];
+  const val=(s,f)=> f==='cc' ? (s.cc?regionName(s.cc)+' ('+s.cc+')':'') : f==='asn' ? (s.asn?'AS'+s.asn:'') : (s[f]||'');
+  const okK=keys.filter(k=>R.src[k]);
+  const diffF={}; ['ip','cc','asn'].forEach(f=>{ diffF[f]=new Set(okK.map(k=>String(val(R.src[k],f)).toLowerCase()).filter(Boolean)).size>1; });
+  const table=`<div class="hist">${okK.map(k=>{ const x=R.src[k];
+    const cell=(f,l)=>`<span class="k">${l}</span><span class="v${diffF[f]?' dv':''}">${ltr(val(x,f)||'—')}</span>`;
+    return `<div class="hi" style="display:block"><b>${SRC_NAME[k]}</b><div class="kv" style="margin-top:4px">${fields.map(([f,l])=>cell(f,l)).join('')}</div></div>`; }).join('')}</div>`;
+  const failed=keys.filter(k=>!R.src[k]);
+  const t=R.trace||{};
+  el.innerHTML=`
+  <div class="card"><h2>خلاصه${R.label?' · '+ltr(R.label):''}</h2>
+    <div class="kv"><span class="k">آی‌پی</span><span class="v">${ltr(a.ip||'—')}</span>
+      <span class="k">آی‌پی نسخهٔ ۶</span><span class="v">${R.ipv6?ltr(R.ipv6):'ندارد'}</span>
+      <span class="k">مکان</span><span class="v">${esc([a.city, regionName(a.cc)].filter(Boolean).join('، '))||'—'}</span>
+      <span class="k">شرکت</span><span class="v">${ltr(a.org||'—')} ${a.asn?ltr('AS'+a.asn):''}</span>
+      <span class="k">کلودفلر</span><span class="v">${a.colo?ltr(a.colo)+(COLO[a.colo]?' · '+COLO[a.colo]:''):'—'}</span>
+      <span class="k">زمان تست</span><span class="v">${when}</span></div>
+    <div class="chips" style="margin-top:10px">${chips}</div>
+  </div>
+  ${speed}
+  <div class="card"><h2>آی‌پی و مکان از ${fa(okK.length)} منبع</h2>${okK.length?table:'<p class="note">هیچ منبعی جواب نداد. اینترنت یا فیلترینگ را بررسی کن.</p>'}
+    ${failed.length?`<div class="note">جواب ندادند: ${failed.map(k=>ltr(SRC_NAME[k])).join('، ')}</div>`:''}
+    <div class="note">مقدارهای رنگی یعنی منبع‌ها با هم اختلاف دارند.</div></div>
+  <div class="card"><h2>کلودفلر</h2><div class="kv">
+      <span class="k">مرکز داده (colo)</span><span class="v">${a.colo?ltr(a.colo)+(COLO[a.colo]?' · '+COLO[a.colo]:''):'—'}</span>
+      <span class="k">کشور از نگاه کلودفلر</span><span class="v">${t.loc?esc(regionName(t.loc))+' '+ltr(t.loc):(R.meta&&R.meta.cc?esc(regionName(R.meta.cc)):'—')}</span>
+      <span class="k">شهر از نگاه کلودفلر</span><span class="v">${R.meta&&R.meta.city?ltr(R.meta.city):'—'}</span>
+      <span class="k">WARP</span><span class="v">${t.warp?ltr(t.warp):'—'}</span>
+      <span class="k">TLS / HTTP</span><span class="v">${t.tls?ltr(t.tls):'—'} ${t.http?ltr(t.http):''}</span>
+      <span class="k">آی‌پی از نگاه کلودفلر</span><span class="v">${ltr(t.ip||(R.meta&&R.meta.ip)||'—')}</span></div>
+    ${!R.trace&&!R.meta?'<div class="note">کلودفلر جواب نداد.</div>':''}</div>
+  <div class="card"><h2>نشت اطلاعات و ناشناس بودن</h2><div class="kv">
+      <span class="k">WebRTC</span><span class="v">${R.webrtc&&R.webrtc.supported?(a.rtcPublic&&a.rtcPublic.length?a.rtcPublic.map(ltr).join('، ')+(a.rtcLeak?' — <span style="color:var(--bad)">با آی‌پی اصلی فرق دارد</span>':' — همان آی‌پی اصلی'):'آی‌پی عمومی لو نرفت'):'پشتیبانی نشد'}</span>
+      <span class="k">سرورهای DNS</span><span class="v">${R.dns?R.dns.map(d=>ltr(d.ip)+(d.cc?' · '+esc(regionName(d.cc)):'')+(d.org?' · '+ltr(d.org):'')).join('<br>'):'بررسی نشد (ipleak جواب نداد)'}</span>
+      <span class="k">ساعت گوشی</span><span class="v">${ltr(R.device.tz)}</span>
+      <span class="k">ساعت آی‌پی</span><span class="v">${ltr(a.tzIP||'—')} ${a.tzMatch===false?'— <span style="color:var(--warn)">جور نیست</span>':''}</span>
+      <span class="k">زبان گوشی</span><span class="v">${ltr(R.device.langs||R.device.lang)}</span></div>
+    <div class="note">وقتی ساعت گوشی با کشور آی‌پی جور نیست، بعضی سایت‌ها (مثل whoer) می‌فهمند وی‌پی‌ان روشن است.</div></div>
+  <details class="card"><summary>دستگاه</summary><div class="kv" style="margin-top:8px">
+      <span class="k">مرورگر</span><span class="v">${ltr(R.device.ua)}</span>
+      <span class="k">صفحه</span><span class="v">${ltr(R.device.screen)}</span></div></details>`;
+}
+
+// ---------- export ----------
+function rows(R){
+  const a=R.a, L=[];
+  if(R.label) L.push(['کانفیگ', R.label]);
+  L.push(['آی‌پی', a.ip||'—']);
+  if(R.ipv6) L.push(['IPv6', R.ipv6]);
+  L.push(['مکان', [a.city, regionName(a.cc)].filter(Boolean).join('، ')+(a.cc?' ('+a.cc+')':'')]);
+  L.push(['شرکت', (a.org||'—')+(a.asn?' · AS'+a.asn:'')]);
+  L.push(['استارلینک', a.starlink?'بله، خروجی AS14593':'خیر'+(a.dc?' · نشانهٔ دیتاسنتر':''), a.starlink?'ok':'']);
+  L.push(['کلودفلر', (a.colo||'—')+(COLO[a.colo]?' · '+COLO[a.colo]:'')+(a.warp?' · WARP '+a.warp:'')]);
+  if(R.down||R.up||R.ping){
+    L.push(['دانلود', fa(R.down&&R.down.mbps,1)+' مگابیت بر ثانیه']);
+    L.push(['آپلود', fa(R.up&&R.up.mbps,1)+' مگابیت بر ثانیه']);
+    L.push(['پینگ / نوسان', fa(R.ping&&R.ping.ping)+' / '+fa(R.ping&&R.ping.jitter)+' میلی‌ثانیه · تست '+(R.mode==='full'?'کامل':'سبک')]);
+  }
+  L.push(['نشت WebRTC', a.rtcLeak===true?'دارد: '+a.rtcPublic.join(', '):a.rtcLeak===false?'ندارد':'نامعلوم', a.rtcLeak?'bad':(a.rtcLeak===false?'ok':'')]);
+  L.push(['نشت DNS', R.dns?((a.dnsLeak?'احتمالاً دارد: ':'ندارد: ')+R.dns.map(d=>d.ip+(d.cc?' '+d.cc:'')).join(', ')):'بررسی نشد', R.dns&&a.dnsLeak?'bad':'']);
+  L.push(['ساعت گوشی / آی‌پی', R.device.tz+' / '+(a.tzIP||'—')+(a.tzMatch===false?' (جور نیست)':''), a.tzMatch===false?'warn':'']);
+  for(const k of Object.keys(SRC)){ const s=R.src[k]; L.push([SRC_NAME[k], s?[s.ip,s.cc,s.city,s.org,s.asn?'AS'+s.asn:''].filter(Boolean).join(' · '):'جواب نداد']); }
+  return L;
+}
+function toText(R){
+  const head='اینترنت‌سنج — '+new Date(R.time).toLocaleString('fa-IR',{dateStyle:'medium',timeStyle:'short'});
+  return [head, ...rows(R).map(r=>r[0]+': '+r[1])].join('\n');
+}
+function toImage(R){
+  const W=1080, pad=56, lh=44, keyW=300, gap=24, valW=W-pad*2-keyW-gap;
+  const font='"SF Arabic","Geeza Pro","Vazirmatn",Tahoma,system-ui,sans-serif';
+  const c=document.createElement('canvas'); const ctx=c.getContext('2d');
+  const isLatin=t=>!/[\u0600-\u06FF]/.test(t);
+  ctx.font=`30px ${font}`;
+  const wrap=t=>{ const out=[]; let cur=''; for(const w of String(t).split(' ')){ const x=cur?cur+' '+w:w; if(ctx.measureText(x).width>valW && cur){ out.push(cur); cur=w; } else cur=x; } out.push(cur); return out; };
+  const R2=rows(R).map(r=>({k:r[0], lines:wrap(r[1]), tone:r[2]||''}));
+  const bodyH=R2.reduce((s,r)=>s+r.lines.length*lh+14,0);
+  c.width=W; c.height=200+bodyH+70;
+  const g=ctx.createLinearGradient(0,0,0,c.height); g.addColorStop(0,'#13203d'); g.addColorStop(1,'#0b1222'); ctx.fillStyle=g; ctx.fillRect(0,0,W,c.height);
+  ctx.direction='rtl'; ctx.textAlign='right';
+  ctx.fillStyle='#fff'; ctx.font=`bold 52px ${font}`; ctx.fillText('اینترنت‌سنج',W-pad,88);
+  ctx.fillStyle='#8fb4ff'; ctx.font=`28px ${font}`; ctx.fillText(new Date(R.time).toLocaleString('fa-IR',{dateStyle:'medium',timeStyle:'short'})+(R.a.starlink?' · خروجی استارلینک ✓':''),W-pad,136);
+  let y=200;
+  const tone={ok:'#5fd08a',bad:'#ff8a80',warn:'#f0bf5a'};
+  for(const r of R2){
+    ctx.fillStyle='rgba(255,255,255,.06)'; ctx.fillRect(pad-12,y-34,W-pad*2+24,r.lines.length*lh+4);
+    ctx.direction='rtl'; ctx.textAlign='right'; ctx.font=`26px ${font}`; ctx.fillStyle='#93a6c7'; ctx.fillText(r.k,W-pad,y);
+    ctx.font=`bold 29px ${font}`; ctx.fillStyle=tone[r.tone]||'#eef3fa';
+    r.lines.forEach((l,i)=>{ const x=W-pad-keyW-gap; if(isLatin(l)){ ctx.direction='ltr'; ctx.textAlign='right'; } else { ctx.direction='rtl'; ctx.textAlign='right'; } ctx.fillText(l,x,y+i*lh); });
+    y+=r.lines.length*lh+14;
+  }
+  ctx.direction='ltr'; ctx.textAlign='left'; ctx.fillStyle='#5d6f8f'; ctx.font=`22px ${font}`; ctx.fillText('himed-max.github.io/netcheck',pad,c.height-28);
+  return c;
+}
+async function shareImage(){
+  if(!LAST) return;
+  const c=toImage(LAST);
+  const blob=await new Promise(r=>c.toBlob(r,'image/png'));
+  const name=`netcheck-${(LAST.label||'test').replace(/[^\w-]+/g,'_')}-${LAST.time.slice(0,16).replace(/[:T]/g,'-')}.png`;
+  const file=new File([blob],name,{type:'image/png'});
+  if(navigator.canShare && navigator.canShare({files:[file]})){ try{ await navigator.share({files:[file], title:'اینترنت‌سنج'}); return; }catch(e){ if(e.name==='AbortError') return; } }
+  const url=URL.createObjectURL(blob);
+  $('imgOut').innerHTML=`<img src="${url}" alt="گزارش"><div class="note">انگشتت را روی تصویر نگه دار و «ذخیره در Photos» را بزن.</div>`;
+}
+$('copyTxt').onclick=async()=>{ if(!LAST) return; try{ await navigator.clipboard.writeText(toText(LAST)); toast('متن کپی شد'); }catch(e){ toast('کپی نشد؛ از «اشتراک متن» استفاده کن'); } };
+$('shareTxt').onclick=async()=>{ if(!LAST) return; const t=toText(LAST); if(navigator.share){ try{ await navigator.share({text:t}); }catch(e){} } else { try{ await navigator.clipboard.writeText(t); toast('متن کپی شد'); }catch(e){} } };
+$('shareImg').onclick=shareImage;
+function download(name, text, type){ const b=new Blob([text],{type}); const u=URL.createObjectURL(b); const a=document.createElement('a'); a.href=u; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); }
+$('dlJson').onclick=()=>{ if(LAST) download(`netcheck-${LAST.time.slice(0,16).replace(/[:T]/g,'-')}.json`, JSON.stringify(LAST,null,2),'application/json'); };
+
+// ---------- history ----------
+function renderHist(){
+  const h=loadHist();
+  $('hist').innerHTML = h.length ? h.slice(0,30).map((r,i)=>`<div class="hi"><span class="t" data-i="${i}"><b>${r.label?ltr(r.label):'بدون اسم'}</b> · ${new Date(r.time).toLocaleString('fa-IR',{dateStyle:'short',timeStyle:'short'})}<br><span class="note">${esc(r.a&&r.a.cc?regionName(r.a.cc):'')} ${r.a&&r.a.asn?ltr('AS'+r.a.asn):''} ${r.down?'· ↓'+fa(r.down.mbps,1):''} ${r.a&&r.a.starlink?'· استارلینک':''}</span></span><button data-del="${i}" aria-label="حذف">×</button></div>`).join('') : '<div class="note">هنوز تستی انجام نشده.</div>';
+  const rows=h.filter(r=>r.a).slice(0,12);
+  $('cmp').innerHTML = rows.length>1 ? `<div class="tw" style="margin-top:8px"><table><thead><tr><th>کانفیگ</th><th>کشور</th><th>شبکه</th><th>استارلینک</th><th>کلودفلر</th><th>پینگ</th><th>دانلود</th><th>آپلود</th></tr></thead><tbody>
+    ${rows.map(r=>`<tr><td>${r.label?ltr(r.label):'—'}</td><td>${ltr(r.a.cc||'—')}</td><td>${ltr(r.a.asn?'AS'+r.a.asn:'—')}</td><td>${r.a.starlink?'✓':'—'}</td><td>${ltr(r.a.colo||'—')}</td><td>${fa(r.ping&&r.ping.ping)}</td><td>${fa(r.down&&r.down.mbps,1)}</td><td>${fa(r.up&&r.up.mbps,1)}</td></tr>`).join('')}</tbody></table></div><div class="note">مقایسهٔ ۱۲ تست آخر.</div>` : '';
+}
+document.addEventListener('click',e=>{
+  const d=e.target.closest('[data-del]'); if(d){ const h=loadHist(); h.splice(+d.dataset.del,1); saveHist(h); renderHist(); return; }
+  const t=e.target.closest('[data-i]'); if(t){ const r=loadHist()[+t.dataset.i]; if(r){ if(!r.a) analyze(r); LAST=r; render(r); $('exportCard').hidden=false; $('imgOut').innerHTML=''; $('out').scrollIntoView({behavior:'smooth'}); } }
+});
+$('bkSave').onclick=()=>{ download(`netcheck-backup-${new Date().toISOString().slice(0,10)}.json`, JSON.stringify(loadHist(),null,1),'application/json'); try{ localStorage.setItem('nc_lastbk',Date.now()); }catch(e){} bkNote(); };
+$('bkLoad').onclick=()=>$('bkFile').click();
+$('bkFile').onchange=async e=>{ const f=e.target.files[0]; if(!f) return; try{ const arr=JSON.parse(await f.text()); if(!Array.isArray(arr)) throw 0; const h=loadHist(); const seen=new Set(h.map(r=>r.time)); let n=0; for(const r of arr){ if(r&&r.time&&!seen.has(r.time)){ h.push(r); n++; } } h.sort((a,b)=>b.time.localeCompare(a.time)); saveHist(h); renderHist(); toast(fa(n)+' تست اضافه شد'); }catch(err){ toast('فایل پشتیبان معتبر نیست'); } e.target.value=''; };
+function bkNote(){ let last=0; try{ last=+localStorage.getItem('nc_lastbk')||0; }catch(e){} const h=loadHist(); $('bkNote').textContent = h.length && Date.now()-last>7*864e5 ? 'بیش از ۷ روز است پشتیبان نگرفته‌ای.' : ''; }
+
+$('runLight').onclick=()=>run('light');
+$('runFull').onclick=()=>run('full');
+$('runNoSpeed').onclick=()=>run('none');
+loadHist(); if(!canSave) $('saveWarn').style.display='block';
+renderHist(); bkNote();
+if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
+</script>
+</body>
+</html>
